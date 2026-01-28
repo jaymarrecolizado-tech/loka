@@ -710,7 +710,7 @@ function unreadNotificationCount(): int
 {
     if (!isLoggedIn())
         return 0;
-    return db()->count('notifications', 'user_id = ? AND is_read = 0 AND is_archived = 0 AND deleted_at IS NULL', [userId()]);
+    return db()->fetchColumn("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0 AND is_archived = 0 AND deleted_at IS NULL", [userId()]);
 }
 
 /**

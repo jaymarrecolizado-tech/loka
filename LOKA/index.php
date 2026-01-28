@@ -226,14 +226,22 @@ switch ($page) {
             require_once PAGES_PATH . '/notifications/read.php';
         } elseif ($action === 'read-all') {
             require_once PAGES_PATH . '/notifications/read-all.php';
+        } elseif ($action === 'read-all-ajax') {
+            require_once PAGES_PATH . '/notifications/read-all-ajax.php';
         } elseif ($action === 'archive') {
             require_once PAGES_PATH . '/notifications/archive.php';
         } elseif ($action === 'archive-all') {
             require_once PAGES_PATH . '/notifications/archive-all.php';
+        } elseif ($action === 'archive-all-ajax') {
+            require_once PAGES_PATH . '/notifications/archive-all-ajax.php';
         } elseif ($action === 'delete') {
             require_once PAGES_PATH . '/notifications/delete.php';
         } elseif ($action === 'delete-all') {
             require_once PAGES_PATH . '/notifications/delete-all.php';
+        } elseif ($action === 'delete-all-ajax') {
+            require_once PAGES_PATH . '/notifications/delete-all-ajax.php';
+        } elseif ($action === 'refresh-ajax') {
+            require_once PAGES_PATH . '/notifications/refresh-ajax.php';
         } else {
             require_once PAGES_PATH . '/notifications/index.php';
         }

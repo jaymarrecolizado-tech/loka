@@ -3,7 +3,6 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize components
     initSidebar();
     initDataTables();
     initDatePickers();
@@ -11,6 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initConfirmDialogs();
     initFormValidation();
     initDropdowns();
+    initNotificationPolling();
 });
 
 /**
@@ -361,3 +361,57 @@ function exportTableToCSV(tableId, filename = 'export.csv') {
     link.download = filename;
     link.click();
 }
+
+/**
+ * Notification Polling
+ */
+function initNotificationPolling() {
+    const pollingInterval = 30000;
+    let lastCount = null;
+
+    function updateNotificationCount() {
+        fetch(window.location.origin + window.location.pathname + '?page=notifications&action=refresh-ajax&view=inbox', {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.unread !== undefined) {
+                const badge = document.querySelector('.badge.bg-danger');
+                if (badge) {
+                    if (data.unread > 0) {
+                        badge.textContent = data.unread > 9 ? '9+' : data.unread;
+                        badge.classList.remove('d-none');
+                        if (lastCount !== null && data.unread > lastCount) {
+                            showToast('You have new notifications', 'info');
+                        }
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+                    lastCount = data.unread;
+                }
+                
+                const dropdownItems = document.querySelectorAll('.notification-dropdown .dropdown-item:not(.text-center):not([role="button"])');
+                if (dropdownItems.length > 0 && data.html) {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(data.html, 'text/html');
+                    const newItems = doc.querySelectorAll('a.dropdown-item');
+                    const dropdownList = document.querySelector('.notification-dropdown');
+                    const divider = dropdownList.querySelector('hr.dropdown-divider');
+                    const viewAll = dropdownList.querySelector('a.text-center');
+                    
+                    dropdownItems.forEach(item => item.remove());
+                    
+                    newItems.forEach(newItem => {
+                        dropdownList.insertBefore(newItem, divider);
+                    });
+                }
+            }
+        })
+        .catch(error => console.error('Notification poll error:', error));
+    }
+
+    setInterval(updateNotificationCount, pollingInterval);
+}
+

@@ -263,6 +263,15 @@ class EmailQueue
     public function process(int $batchSize = 50): array
     {
         $results = ['sent' => 0, 'failed' => 0, 'skipped' => 0];
+        $lockKey = 'email_queue_processing';
+        
+        // Acquire advisory lock (non-blocking) - prevents duplicate processing
+        $lockAcquired = $this->db->fetchColumn("SELECT GET_LOCK(?, 0)", [$lockKey]);
+        
+        if (!$lockAcquired) {
+            error_log("EmailQueue::process() - Another worker is processing, skipping");
+            return $results;
+        }
         
         try {
             $emails = $this->getPending($batchSize);
@@ -275,6 +284,20 @@ class EmailQueue
             $mailer = new Mailer();
             
             foreach ($emails as $email) {
+                // Use SELECT FOR UPDATE to prevent duplicate processing
+                $locked = $this->db->fetch(
+                    "SELECT id FROM email_queue 
+                     WHERE id = ? AND status = 'pending' 
+                     FOR UPDATE",
+                    [$email->id]
+                );
+                
+                if (!$locked) {
+                    error_log("Email #{$email->id} skipped - already processed by another worker");
+                    $results['skipped']++;
+                    continue;
+                }
+                
                 $this->markProcessing($email->id);
                 
                 try {
@@ -305,10 +328,13 @@ class EmailQueue
             }
             
             if ($results['sent'] > 0 || $results['failed'] > 0) {
-                error_log("EmailQueue processed: {$results['sent']} sent, {$results['failed']} failed");
+                error_log("EmailQueue processed: {$results['sent']} sent, {$results['failed']} failed, {$results['skipped']} skipped");
             }
         } catch (Exception $e) {
             error_log("EmailQueue::process() exception: " . $e->getMessage());
+        } finally {
+            // Always release the advisory lock
+            $this->db->fetchColumn("SELECT RELEASE_LOCK(?)", [$lockKey]);
         }
         
         return $results;

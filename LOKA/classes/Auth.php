@@ -125,23 +125,27 @@ class Auth
             $this->security->logSecurityEvent('login_failed', "Email: $email", $userId);
         }
         
-        // Update user's failed attempt counter if user exists
+        // Update user's failed attempt counter if user exists (atomic - prevents bypass)
         if ($userId) {
-            $this->db->query(
+            $lockUntil = date('Y-m-d H:i:s', time() + RATE_LIMIT_LOGIN_LOCKOUT);
+            
+            // Single atomic UPDATE with CASE WHEN - prevents race condition
+            $result = $this->db->query(
                 "UPDATE users SET 
                     failed_login_attempts = failed_login_attempts + 1,
-                    last_failed_login = NOW()
+                    last_failed_login = NOW(),
+                    locked_until = CASE 
+                        WHEN (failed_login_attempts + 1) >= ? THEN ?
+                        ELSE locked_until 
+                    END
                  WHERE id = ?",
-                [$userId]
+                [RATE_LIMIT_LOGIN_ATTEMPTS, $lockUntil, $userId]
             );
             
-            // Check if account should be locked
-            $user = $this->db->fetch("SELECT failed_login_attempts FROM users WHERE id = ?", [$userId]);
-            if ($user && $user->failed_login_attempts >= RATE_LIMIT_LOGIN_ATTEMPTS) {
-                $lockUntil = date('Y-m-d H:i:s', time() + RATE_LIMIT_LOGIN_LOCKOUT);
-                $this->db->update('users', ['locked_until' => $lockUntil], 'id = ?', [$userId]);
-                
-                $this->security->logSecurityEvent('account_locked', "Email: $email, locked until: $lockUntil", $userId);
+            // Check if account was just locked
+            $user = $this->db->fetch("SELECT failed_login_attempts, locked_until FROM users WHERE id = ?", [$userId]);
+            if ($user && $user->failed_login_attempts >= RATE_LIMIT_LOGIN_ATTEMPTS && $user->locked_until) {
+                $this->security->logSecurityEvent('account_locked', "Email: $email, locked until: {$user->locked_until}", $userId);
             }
         }
     }
@@ -226,7 +230,7 @@ class Auth
     }
 
     /**
-     * Set remember me token
+     * Set remember me token (atomic - prevents race conditions)
      */
     private function setRememberToken(int $userId): void
     {
@@ -235,17 +239,27 @@ class Auth
         $hashedToken = hash('sha256', $token);
         $expires = date(DATETIME_FORMAT, strtotime('+' . REMEMBER_ME_DAYS . ' days'));
 
-        // Delete old tokens for this user
-        $this->db->delete('remember_tokens', 'user_id = ?', [$userId]);
+        // Atomic operation: Wrap in transaction to prevent token hoarding
+        $this->db->beginTransaction();
+        try {
+            // Delete old tokens for this user (row-level lock via transaction)
+            $this->db->delete('remember_tokens', 'user_id = ?', [$userId]);
 
-        // Insert new token
-        $this->db->insert('remember_tokens', [
-            'user_id' => $userId,
-            'selector' => $selector,
-            'hashed_token' => $hashedToken,
-            'expires' => $expires,
-            'created_at' => date(DATETIME_FORMAT)
-        ]);
+            // Insert new token
+            $this->db->insert('remember_tokens', [
+                'user_id' => $userId,
+                'selector' => $selector,
+                'hashed_token' => $hashedToken,
+                'expires' => $expires,
+                'created_at' => date(DATETIME_FORMAT)
+            ]);
+
+            $this->db->commit();
+        } catch (Exception $e) {
+            $this->db->rollback();
+            error_log("Auth::setRememberToken() failed for user #{$userId}: " . $e->getMessage());
+            throw $e;
+        }
 
         // Set secure cookie with proper options
         $cookieValue = $selector . ':' . $token;

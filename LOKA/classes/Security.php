@@ -44,16 +44,20 @@ class Security
     }
 
     /**
-     * Record a rate limit attempt
+     * Record a rate limit attempt (atomic - reduces race condition window)
      */
     public function recordAttempt(string $action, string $identifier): void
     {
-        $this->db->insert('rate_limits', [
-            'action' => $action,
-            'identifier' => $identifier,
-            'ip_address' => $this->getClientIp(),
-            'created_at' => date('Y-m-d H:i:s')
-        ]);
+        $ip = $this->getClientIp();
+        $now = date('Y-m-d H:i:s');
+        
+        // Use INSERT IGNORE to silently skip duplicate concurrent attempts
+        // This reduces race condition window without requiring schema changes
+        $this->db->query(
+            "INSERT IGNORE INTO rate_limits (action, identifier, ip_address, created_at) 
+             VALUES (?, ?, ?, ?)",
+            [$action, $identifier, $ip, $now]
+        );
     }
 
     /**

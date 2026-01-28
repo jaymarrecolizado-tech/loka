@@ -1,0 +1,1 @@
+{"version":1,"defects":{"Tests\\Unit\\AuthTest::it_successfully_logs_in_a_user_with_correct_credentials":4,"Tests\\Unit\\AuthTest::it_fails_to_log_in_a_user_with_an_incorrect_password":3},"times":{"Tests\\Unit\\AuthTest::it_successfully_logs_in_a_user_with_correct_credentials":0.113,"Tests\\Unit\\AuthTest::it_fails_to_log_in_a_user_with_an_incorrect_password":0.1}}

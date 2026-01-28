@@ -290,7 +290,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') !== 'save_workflow' 
                 'message' => currentUser()->name . ' submitted a vehicle request for ' . $destination . ' on ' . date('M j, Y', strtotime($startDatetime)) . '. You have been selected as the approver.',
                 'link' => '/?page=approvals&action=view&id=' . $requestId
             ];
-            
+
+            // Queue motorpool head notification (informational only - no approval needed yet)
+            $deferredNotifications[] = [
+                'user_id' => $motorpoolHeadId,
+                'type' => 'request_submitted_motorpool',
+                'title' => 'New Vehicle Request Submitted',
+                'message' => currentUser()->name . ' submitted a vehicle request for ' . $destination . ' on ' . date('M j, Y', strtotime($startDatetime)) . '. This request is now pending department approval.',
+                'link' => '/?page=approvals&action=view&id=' . $requestId
+            ];
+
             // Audit log
             auditLog('request_created', 'request', $requestId, null, [
                 'purpose' => $purpose,

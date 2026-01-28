@@ -1,18 +1,31 @@
 <?php
 /**
- * LOKA - System Constants (Production)
+ * LOKA - System Constants
  * 
- * UPDATE APP_URL and SITE_URL:
- * - APP_URL: Empty string '' if in root, or '/subfolder' if in subdirectory
- * - SITE_URL: Your full domain with https://
+ * SECURITY: SITE_URL must use HTTPS in production
+ * Environment variables are REQUIRED in production mode
  */
 
 define('APP_NAME', 'LOKA Fleet Management');
 define('APP_VERSION', '1.0.0');
 
+$isProduction = (getenv('APP_ENV') === 'production');
+
 // URL Configuration
-define('APP_URL', getenv('APP_URL') ?: '/fleetManagement/LOKA');
-define('SITE_URL', getenv('SITE_URL') ?: 'http://localhost/fleetManagement/LOKA');
+define('APP_URL', getenv('APP_URL') ?: ($isProduction ? die('ERROR: APP_URL environment variable required in production') : '/fleetManagement/LOKA'));
+
+$siteUrl = getenv('SITE_URL');
+if ($isProduction) {
+    if (!$siteUrl) {
+        die('ERROR: SITE_URL environment variable required in production');
+    }
+    if (strpos($siteUrl, 'https://') !== 0) {
+        die('ERROR: SITE_URL must use HTTPS in production (current: ' . $siteUrl . ')');
+    }
+    define('SITE_URL', $siteUrl);
+} else {
+    define('SITE_URL', $siteUrl ?: 'http://localhost/fleetManagement/LOKA');
+}
 
 // Paths (usually don't need to change)
 define('BASE_PATH', dirname(__DIR__));

@@ -1,0 +1,214 @@
+
+Warning: Module "mysqli" is already loaded in Unknown on line 0
+
+Warning: Module "zip" is already loaded in Unknown on line 0
+╔═══════════════════════════════════════════════════════════════╗
+║     🔍 LOKA FLEET MANAGEMENT - COMPREHENSIVE VERIFICATION       ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Database Connectivity
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Testing database connection...
+│ ✅ Database connection successful
+│ • Checking database version...
+│ ✅ MySQL version: 9.1.0
+│ • Checking character set...
+│ ✅ Character set: utf8mb4
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Required Tables
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking required tables...
+│   Expected: 20 tables
+│   Found: 21 tables
+│ ⚠️  Extra tables found: vehicle_types
+│ ✅ All required tables present
+│ ✅ Table engines verified
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Foreign Key Constraints
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking foreign key constraints...
+│   Found 25 foreign key constraints
+│ • Verifying critical foreign keys...
+│   ✅ approval_workflow.request_id → requests.id
+│   ✅ approvals.request_id → requests.id
+│   ✅ notifications.user_id → users.id
+│   ✅ request_passengers.request_id → requests.id
+│   ✅ requests.user_id → users.id
+│   ✅ requests.vehicle_id → vehicles.id
+│   ✅ requests.driver_id → drivers.id
+│ ✅ All critical foreign keys present
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: User System
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking user records...
+│   Total users: 21
+│ • Checking user roles...
+│   requester: 15
+│   approver: 2
+│   motorpool_head: 2
+│   admin: 2
+│   ✅ admin role exists
+│   ✅ motorpool_head role exists
+│   ✅ approver role exists
+│   ✅ requester role exists
+│ ✅ User system functional
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Authentication System
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking password hashing (bcrypt)...
+│   ✅ Passwords use bcrypt (starting with $2y$)
+│ ✅ Authentication system configuration verified
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Department System
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking departments...
+│   Total departments: 6
+│ ✅ Departments present
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Vehicle System
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking vehicles...
+│   Total vehicles: 7
+│   Vehicle status:
+│     available: 3
+│     in_use: 4
+│ ✅ Vehicles present and categorized
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Driver System
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking drivers...
+│   Total drivers: 7
+│   Driver status:
+│     available: 3
+│     on_trip: 4
+│ ✅ Drivers present and categorized
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Request System (Empty)
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking requests table (should be empty)...
+│ ✅ Requests table empty as expected
+│ • Checking related tables...
+│   ✅ approval_workflow empty
+│   ✅ approvals empty
+│   ✅ request_passengers empty
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Approval Workflow
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking approval workflow tables...
+│   approval_workflow: 0
+│   approvals: 0
+│ ✅ Approval tables properly cleared
+│ • Verifying workflow status values...
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Notification System (Empty)
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking notifications table (should be empty)...
+│ ✅ Notifications table empty as expected
+│ • Verifying notification schema...
+│   ✅ Column user_id exists
+│   ✅ Column type exists
+│   ✅ Column title exists
+│   ✅ Column message exists
+│   ✅ Column is_read exists
+│   ✅ Column is_archived exists
+│   ✅ Column created_at exists
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Email Queue System
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking email queue...
+│   Total email queue entries: 98
+│   Queue status:
+│     pending: 1
+│     sent: 97
+│   ✅ request_id column exists
+│   Request-related emails: 0
+│ ✅ Email queue system functional
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Audit Logging
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking audit logs...
+│   Total audit log entries: 131
+│   Last audit log: 2026-01-28 11:05:09
+│ ✅ Audit logging system functional
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Security Tables
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking security tables...
+│   security_logs: 107 records
+│   rate_limits: 15 records
+│ ✅ Security tables present
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: System Settings
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking system settings...
+│   Total settings: 9
+│   Sample settings:
+│     advance_booking_days: 30
+│     minimum_booking_hours: 2
+│     buffer_time_minutes: 30
+│     approval_reminder_hours: 24
+│     upcoming_trip_reminder_hours: 24
+│     max_passengers_per_request: 20
+│     auto_assign_driver: 0
+│     email_from_name: Fleet Management System
+│     email_from_address: jelite.demo@gmail.com
+│ ✅ Settings system functional
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧪 Testing: Migration Tracking
+├─────────────────────────────────────────────────────────────────────────┤
+│ • Checking migration tracking...
+│   Migration table found: migrations
+│   Executed migrations: 0
+│ ✅ Migration tracking active
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+╔═══════════════════════════════════════════════════════════════╗
+║                      📊 VERIFICATION SUMMARY                        ║
+╚═══════════════════════════════════════════════════════════════╝
+
+Errors: 0
+Warnings: 2
+
+⚠️  WARNINGS:
+  • Extra tables: vehicle_types
+  • Table migrations uses MyISAM instead of InnoDB
+
+╔═══════════════════════════════════════════════════════════════╗
+║              ✅ SYSTEMS OPERATIONAL WITH WARNINGS ✅               ║
+╚═══════════════════════════════════════════════════════════════╝
+
+LOKA Fleet Management is functional.
+Address warnings above for optimal performance.
+

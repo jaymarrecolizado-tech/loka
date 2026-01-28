@@ -51,11 +51,11 @@
                         </span>
                         <?php endif; ?>
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationDropdown">
+                    <ul class="dropdown-menu dropdown-menu-end notification-dropdown" id="notificationDropdownList" aria-labelledby="notificationDropdown">
                         <li><h6 class="dropdown-header">Notifications</h6></li>
                         <?php
                         $notifications = db()->fetchAll(
-                            "SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 5",
+                            "SELECT * FROM notifications WHERE user_id = ? AND is_read = 0 AND is_archived = 0 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 5",
                             [userId()]
                         );
                         if (empty($notifications)):

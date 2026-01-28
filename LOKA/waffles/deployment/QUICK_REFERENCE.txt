@@ -1,0 +1,210 @@
+================================================================================
+LOKA - Hostinger VPS Quick Deployment Card
+================================================================================
+
+PRINT THIS CARD AND FOLLOW STEPS:
+
+================================================================================
+BEFORE YOU START
+================================================================================
+
+☐ Login to Hostinger Control Panel
+☐ Note your VPS IP address
+☐ Create MySQL database
+☐ Generate Gmail App Password
+☐ Open deployment/docs/COMPLETE_DEPLOYMENT_GUIDE.md
+☐ Allocate 20-30 minutes for deployment
+
+================================================================================
+GET YOUR CREDENTIALS READY
+================================================================================
+
+From Hostinger Control Panel:
+  ├─ SSH Host: _______________________________
+  ├─ SSH User: _______________________________
+  ├─ DB Name: _______________________________
+  ├─ DB User: _______________________________
+  ├─ DB Password: _______________________________
+
+From Gmail:
+  └─ App Password: _______________________________
+
+⚠️  DO NOT share these in chat or email!
+
+================================================================================
+DEPLOYMENT STEPS (3 METHODS)
+================================================================================
+
+METHOD 1: AUTOMATED (Linux/Mac) - 10 MINUTES
+────────────────────────────────────────────────────
+Step 1: Open terminal
+  cd C:\wamp64\www\fleetManagement\LOKA\deployment
+
+Step 2: Run deployment script
+  chmod +x deploy.sh
+  ./deploy.sh
+
+Step 3: Follow prompts
+  → Enter SSH credentials
+  → Enter domain info
+  → Enter database credentials
+  → Enter email credentials
+
+Step 4: Complete in SSH
+  php scripts/migrate_database.php
+
+Step 5: Set up cron job
+  Hostinger Control Panel > Advanced > Cron Jobs
+  Every 2 minutes
+  Command: /usr/bin/php /var/www/html/LOKA/cron/process_queue.php
+
+────────────────────────────────────────────────────
+
+METHOD 2: SFTP UPLOAD - 20 MINUTES (RECOMMENDED FOR WINDOWS)
+────────────────────────────────────────────────────
+Step 1: Download FileZilla or WinSCP
+Step 2: Connect to your VPS
+  Host: [Your VPS IP]
+  Port: 22 (SFTP)
+  User: root (or your username)
+  Password: [Your SSH password]
+Step 3: Navigate to /var/www/html
+Step 4: Create folder: LOKA
+Step 5: Upload ALL files from deployment/ folder
+Step 6: Set permissions (chmod 755, 644)
+Step 7: Create .env file from .env.example
+Step 8: SSH into server and run migrations
+  php scripts/migrate_database.php
+Step 9: Set up cron job (see above)
+
+────────────────────────────────────────────────────
+
+METHOD 3: HOSTINGER FILE MANAGER - 25 MINUTES
+────────────────────────────────────────────────────
+Step 1: Login to Hostinger Control Panel
+Step 2: Click File Manager
+Step 3: Navigate to /var/www/html
+Step 4: Create folder: LOKA
+Step 5: Click Upload
+Step 6: Select ALL files from deployment/ folder
+Step 7: Wait for upload
+Step 8: Right-click .env.example → Rename to .env
+Step 9: Right-click .env → Edit
+Step 10: Fill in all credentials from above
+Step 11: In SSH Console, run:
+  cd /var/www/html/LOKA
+  php scripts/migrate_database.php
+Step 12: Set up cron job (see above)
+
+================================================================================
+POST-DEPLOYMENT CHECKLIST
+================================================================================
+
+☐ Files uploaded successfully
+☐ File permissions set (755 dirs, 644 files, 600 .env)
+☐ .env file configured with credentials
+☐ Database created in Hostinger control panel
+☐ Migrations run successfully (7/7)
+☐ SSL certificate installed (free on Hostinger)
+☐ HTTPS accessible (check padlock in browser)
+☐ Cron job configured (every 2 minutes)
+☐ Application accessible at: https://yourdomain.com/LOKA
+☐ Admin account created
+☐ First login successful
+☐ Test request created
+☐ Test email received
+
+================================================================================
+QUICK COMMANDS (SSH)
+================================================================================
+
+SSH into server:
+  ssh root@your-vps-ip
+
+Navigate to deployment:
+  cd /var/www/html/LOKA
+
+Check PHP version:
+  php -v
+
+Run migrations:
+  php scripts/migrate_database.php
+
+Test cron job:
+  php cron/process_queue.php
+
+Check error logs:
+  tail -f logs/error.log
+
+Set file permissions:
+  chmod 755 logs
+  chmod 600 .env
+  find . -type d -exec chmod 755 {} \;
+  find . -type f -name "*.php" -exec chmod 644 {} \;
+
+================================================================================
+COMMON ISSUES & FIXES
+================================================================================
+
+Issue: Database connection failed
+Fix: Check .env DB_HOST, DB_NAME, DB_USER, DB_PASS
+
+Issue: SMTP connection failed
+Fix: Verify Gmail App Password (NOT regular password)
+
+Issue: Cron job not running
+Fix: Check PHP path: /usr/bin/php
+
+Issue: 403 Forbidden
+Fix: Check file permissions (755 dirs, 644 files)
+
+Issue: HTTPS not working
+Fix: Install SSL certificate in Hostinger control panel
+
+================================================================================
+IMPORTANT URLS
+================================================================================
+
+Application:       https://yourdomain.com/LOKA
+Login:            https://yourdomain.com/LOKA/?page=login
+Dashboard:         https://yourdomain.com/LOKA/?page=dashboard
+Admin Dashboard:   https://yourdomain.com/LOKA/?page=settings
+
+Hostinger:         https://hpanel.hostinger.com
+Control Panel:      https://hpanel.hostinger.com
+Databases:         https://hpanel.hostinger.com/databases
+Cron Jobs:         https://hpanel.hostinger.com/cron-jobs
+SSL/TLS:           https://hpanel.hostinger.com/ssl-tls
+
+================================================================================
+SUPPORT
+================================================================================
+
+Full Guide:        deployment/docs/COMPLETE_DEPLOYMENT_GUIDE.md
+Quick Start:       deployment/docs/QUICK_START.md
+Checklist:        deployment/docs/DEPLOYMENT_CHECKLIST.md
+Hostinger Help:    https://support.hostinger.com
+
+================================================================================
+SECURITY REMINDER
+================================================================================
+
+⚠️  After deployment, DELETE any files with credentials!
+⚠️  Store credentials in password manager ONLY!
+⚠️  Enable 2FA on Hostinger account!
+⚠️  Enable 2FA on Gmail account!
+⚠️  Set up regular backups!
+
+================================================================================
+READY TO DEPLOY! 🚀
+================================================================================
+
+Choose Method 1, 2, or 3 above and follow the steps.
+
+Estimated Time: 10-25 minutes
+Difficulty: Beginner to Intermediate
+Success Rate: Very High with proper credentials
+
+Good luck! You've got this! 💪
+
+================================================================================

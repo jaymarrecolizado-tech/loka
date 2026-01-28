@@ -1,12 +1,24 @@
 @echo off
 REM LOKA Email Queue Processor - Windows Batch File
-REM Run this via Windows Task Scheduler every 1-2 minutes
+REM Run this file to manually process email queue
+REM Or set up Windows Task Scheduler to run this file automatically
 
-cd /d "%~dp0"
-C:\wamp64\bin\php\php8.2.0\php.exe cron\process_queue.php
+echo.
+echo ============================================
+echo LOKA Email Queue Processor
+echo ============================================
+echo.
+echo Starting email queue processing...
+echo.
 
-REM If PHP path is different, update the path above
-REM Common paths:
-REM C:\wamp64\bin\php\php8.1.0\php.exe
-REM C:\wamp64\bin\php\php8.2.0\php.exe
-REM C:\xampp\php\php.exe
+REM Change to PHP directory and run processor
+cd /d C:\wamp64\www\fleetManagement\LOKA
+C:\wamp64\bin\php\php8.3.2\php.exe scripts\process_email_queue.php
+
+echo.
+echo ============================================
+echo Processing Complete
+echo ============================================
+echo.
+echo Press any key to close...
+pause >nul

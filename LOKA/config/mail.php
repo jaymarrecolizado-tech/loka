@@ -1,23 +1,24 @@
 <?php
 /**
  * LOKA - Mail Configuration
- * 
- * IMPORTANT: Update these settings with your email credentials
- * For Gmail, use an App Password, not your regular password
- * Get App Password: https://myaccount.google.com/apppasswords
+ *
+ * SMTP Settings - Read from environment variables in production
+ * Local development can use default values
  */
+
+$isProduction = (getenv('APP_ENV') === 'production');
 
 // SMTP Settings
 define('MAIL_ENABLED', true);
-define('MAIL_HOST', 'smtp.gmail.com');
-define('MAIL_PORT', 587);
+define('MAIL_HOST', getenv('SMTP_HOST') ?: ($isProduction ? die('ERROR: SMTP_HOST environment variable required in production') : 'smtp.gmail.com'));
+define('MAIL_PORT', getenv('SMTP_PORT') ?: ($isProduction ? die('ERROR: SMTP_PORT environment variable required in production') : 587));
+define('MAIL_ENCRYPTION', getenv('SMTP_ENCRYPTION') ?: ($isProduction ? die('ERROR: SMTP_ENCRYPTION environment variable required in production') : 'tls'));
 
-// ⚠️ UPDATE THESE WITH YOUR GMAIL CREDENTIALS
-define('MAIL_USERNAME', 'jelite.demo@gmail.com');        // Your Gmail address
-define('MAIL_PASSWORD', 'typq agna gfvg mlbt');  // App Password, not regular password
-define('MAIL_ENCRYPTION', 'tls');
-define('MAIL_FROM_ADDRESS', 'jelite.demo@gmail.com');    // Must match MAIL_USERNAME for Gmail
-define('MAIL_FROM_NAME', 'LOKA Fleet Management');
+// ⚠️ EMAIL CREDENTIALS - Required in production
+define('MAIL_USERNAME', getenv('SMTP_USER') ?: ($isProduction ? die('ERROR: SMTP_USER environment variable required in production') : 'jelite.demo@gmail.com'));
+define('MAIL_PASSWORD', getenv('SMTP_PASSWORD') ?: ($isProduction ? die('ERROR: SMTP_PASSWORD environment variable required in production') : 'typq agna gfvg mlbt'));
+define('MAIL_FROM_ADDRESS', getenv('SMTP_FROM_EMAIL') ?: ($isProduction ? die('ERROR: SMTP_FROM_EMAIL environment variable required in production') : 'jelite.demo@gmail.com'));
+define('MAIL_FROM_NAME', getenv('SMTP_FROM_NAME') ?: 'LOKA Fleet Management');
 
 // Configuration validation - check if email is properly configured
 function isEmailConfigured(): bool {
@@ -36,6 +37,10 @@ define('MAIL_TEMPLATES', [
     'request_submitted' => [
         'subject' => 'New Vehicle Request Submitted',
         'template' => 'A new vehicle request has been submitted and requires your approval.'
+    ],
+    'request_submitted_motorpool' => [
+        'subject' => 'New Vehicle Request Awaiting Review',
+        'template' => 'A new vehicle request has been submitted. Please review for awareness. Approval will be required after department approval.'
     ],
     'request_pending_motorpool' => [
         'subject' => 'Request Awaiting Vehicle Assignment',

@@ -43,21 +43,15 @@ require_once __DIR__ . '/../classes/EmailQueue.php';
 $batchSize = 20;        // Process 20 emails per run (increased for faster processing)
 $cleanupDays = 30;      // Delete sent emails older than 30 days
 
-// Lock file to prevent concurrent runs
+// Lock file to prevent concurrent runs (atomic flock)
 $lockFile = __DIR__ . '/queue.lock';
 
-// Check lock
-if (file_exists($lockFile)) {
-    $lockTime = filemtime($lockFile);
-    // If lock is older than 5 minutes, assume previous process died
-    if (time() - $lockTime < 300) {
-        echo date('[Y-m-d H:i:s]') . " Queue processor already running. Exiting.\n";
-        exit(0);
-    }
+// Acquire exclusive lock (non-blocking) - atomic operation
+$lockFileResource = fopen($lockFile, 'w');
+if (!flock($lockFileResource, LOCK_EX | LOCK_NB)) {
+    echo date('[Y-m-d H:i:s]') . " Queue processor already running. Exiting.\n";
+    exit(0);
 }
-
-// Create lock
-file_put_contents($lockFile, getmypid());
 
 try {
     $queue = new EmailQueue();
@@ -129,7 +123,9 @@ try {
     echo date('[Y-m-d H:i:s]') . " ERROR: " . $e->getMessage() . "\n";
     error_log("Email queue error: " . $e->getMessage());
 } finally {
-    // Remove lock
+    // Release lock and remove lock file
+    flock($lockFileResource, LOCK_UN);
+    fclose($lockFileResource);
     if (file_exists($lockFile)) {
         unlink($lockFile);
     }
